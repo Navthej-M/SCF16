@@ -247,3 +247,45 @@ bird_animation:
 ARGS:
   ax: SCF_Rect (NOTE, w and h should be same accross all)
   bx: SCF_Animation struct
+
+---
+
+### SCF_DrawStr
+
+This function will draw a null terminated string with color flag
+which is changable by `SCF_SetColor`
+Have no font? No problem, if the font arg is 0, it'll use a default 16x16
+font.
+
+For font, there IS a struc called `SCF_Font` (defined in `SCF16_Macros.inc`).
+Lemme breafly drive through it with a sample code peace which this function
+actually used for making default font.
+
+``` asm
+  .default_font:
+      istruc SCF_Font
+          at SCF_Font.w, dw 16 ; width
+          at SCF_Font.h, dw 16 ; height
+          at SCF_Font.font_table, dw _default_font_table ; font table
+      iend
+```
+Talking about the font table, the table should contain address for all font
+glyphs from ASCII 0.
+Example
+
+``` asm
+font_table:
+      dw address_ASCII_0
+      dw address_ASCII_1
+      ; ... should go on like that
+```
+
+The default font do HAVE a table with 128 entries, but, not all of them do
+work. For the ones with no glymp, it is pointing to a fallback glymp called
+`_default_16x16_unknown`
+
+ARGS:
+ ax: X position of the string
+ bx: Y position of the string
+ cx: String pointer (string should be null terminated)
+ dx: SCF_Font with all filled for custum font and size, 0 for default font

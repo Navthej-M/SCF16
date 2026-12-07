@@ -852,15 +852,15 @@ SCF_DrawImg:
 ;
 ;  ``` asm
 ; bird_animation:
-;   istruc SCF_Animation
-;       at SCF_Animation.change_frame, dw 1
-;       at SCF_Animation.total_frames, dw FRAME_COUNT
-;       at SCF_Animation.frames_org,   dw FRAMES_LABEL
-;       at SCF_Animation.playing,      db 1
-;   iend
+;       istruc SCF_Animation
+;           at SCF_Animation.change_frame, dw 1
+;           at SCF_Animation.total_frames, dw FRAME_COUNT
+;           at SCF_Animation.frames_org,   dw FRAMES_LABEL
+;           at SCF_Animation.playing,      db 1
+;       iend
 ;
-;   ; filling private with 0
-;   times (SCF_Animation_size - ($ - FRAMES_LABEL)) db 0
+;       ; filling private with 0
+;       times (SCF_Animation_size - ($ - FRAMES_LABEL)) db 0
 ;  ```
 ;
 ; ARGS:
@@ -909,13 +909,46 @@ SCF_DrawAnimatedImg:
     popa
     ret
 
+; SCF_DrawStr
+;
+; This function will draw a null terminated string with color flag
+; which is changable by `SCF_SetColor`
+; Have no font? No problem, if the font arg is 0, it'll use a default 16x16
+; font.
+;
+; For font, there IS a struc called `SCF_Font` (defined in `SCF16_Macros.inc`).
+; Lemme breafly drive through it with a sample code peace which this function
+; actually used for making default font.
+;
+; ``` asm
+;   .default_font:
+;       istruc SCF_Font
+;           at SCF_Font.w, dw 16 ; width
+;           at SCF_Font.h, dw 16 ; height
+;           at SCF_Font.font_table, dw _default_font_table ; font table
+;       iend
+; ```
+; Talking about the font table, the table should contain address for all font
+; glyphs from ASCII 0.
+; Example
+;
+; ``` asm
+; font_table:
+;       dw address_ASCII_0
+;       dw address_ASCII_1
+;       ; ... should go on like that
+; ```
+;
+; The default font do HAVE a table with 128 entries, but, not all of them do
+; work. For the ones with no glymp, it is pointing to a fallback glymp called
+; `_default_16x16_unknown`
+;
+; ARGS:
+;  ax: X position of the string
+;  bx: Y position of the string
+;  cx: String pointer (string should be null terminated)
+;  dx: SCF_Font with all filled for custum font and size, 0 for default font
 SCF_DrawStr:
-    ; ax: x pos
-    ; bx: y pos
-    ; cx: null terminated string ptr
-    ; dx: SCF_Font (there already is one SCF_DEFAULT_FONT tabel built in,
-    ;     it's 16x16)
-
     pusha
 
     ; assigning default font if dx is 0
@@ -1050,7 +1083,6 @@ _default_font_table:
     dw _default_16x16_unknown
     dw _default_16x16_unknown
     dw _default_16x16_unknown
-
     dw _default_16x16_blank
     dw _default_16x16_exclam
     dw _default_16x16_dquote
@@ -1067,7 +1099,6 @@ _default_font_table:
     dw _default_16x16_minus
     dw _default_16x16_period
     dw _default_16x16_slash
-
     dw _default_16x16_0
     dw _default_16x16_1
     dw _default_16x16_2
@@ -1078,7 +1109,6 @@ _default_font_table:
     dw _default_16x16_7
     dw _default_16x16_8
     dw _default_16x16_9
-
     dw _default_16x16_colon
     dw _default_16x16_semicolon
     dw _default_16x16_lt
@@ -1086,7 +1116,6 @@ _default_font_table:
     dw _default_16x16_gt
     dw _default_16x16_question
     dw _default_16x16_at
-
     dw _default_16x16_A
     dw _default_16x16_B
     dw _default_16x16_C
@@ -1113,14 +1142,12 @@ _default_font_table:
     dw _default_16x16_X
     dw _default_16x16_Y
     dw _default_16x16_Z
-
     dw _default_16x16_lbracket
     dw _default_16x16_backslash
     dw _default_16x16_rbracket
     dw _default_16x16_caret
     dw _default_16x16_underscore
     dw _default_16x16_backtick
-
     dw _default_16x16_a
     dw _default_16x16_b
     dw _default_16x16_c
@@ -1147,7 +1174,6 @@ _default_font_table:
     dw _default_16x16_x
     dw _default_16x16_y
     dw _default_16x16_z
-
     dw _default_16x16_unknown
     dw _default_16x16_unknown
     dw _default_16x16_unknown
