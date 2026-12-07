@@ -52,10 +52,10 @@ This function will se DI to index calculated from X and Y.
 In specific ERROR cases where index is about to cross the screen, it sets DI
 to ERROR_IN_PIXEL_INDEX. For specific cases, I also made diffrent child
 macros for this error:
-   PIXEL_INDEX_ERROR_X_LESSER_THAN_0,
-   PIXEL_INDEX_ERROR_X_GREATER_OR_EQUALS_DISPLAY_X,
-   PIXEL_INDEX_ERROR_Y_LESSER_THAN_0,
-   PIXEL_INDEX_ERROR_Y_GREATER_OR_EQUALS_DISPLAY_Y
+   `PIXEL_INDEX_ERROR_X_LESSER_THAN_0`,
+   `PIXEL_INDEX_ERROR_X_GREATER_OR_EQUALS_DISPLAY_X`,
+   `PIXEL_INDEX_ERROR_Y_LESSER_THAN_0`,
+   `PIXEL_INDEX_ERROR_Y_GREATER_OR_EQUALS_DISPLAY_Y`
 If error happens, CX will store it. So, CX also should be reserved for this
 function.
 Thier name signifies their meaning.
@@ -63,10 +63,13 @@ Thier name signifies their meaning.
 So, always SHOULD check the value of DI after calling this function. Like,
 ALWAYS.
 
-ARGS:
-  ax: X position
-  bx: Y position
-  cx: Reserved for error type
+#### ARGS
+
+  **AX**: X position
+
+  **BX**: Y position
+
+  **CX**: Reserved for error type
 
 ---
 
@@ -84,8 +87,9 @@ control FPS
 Listen, I know this is NOT the best way to audjust FPS. But, IF A CODE WORKS,
 DONT TOUCH IT
 
-ARGS:
-   ax: FPmS (micro sec)
+#### ARGS
+
+   **AX**: FPmS (micro sec)
 
 ---
 
@@ -115,8 +119,9 @@ the shape is missing.
 All shapes and EVERYTHING uses this same flag for color. So, this should get
 frequently get updated
 
-ARGS:
-  al: color
+#### ARGS
+
+  **AL**: color
 
 ---
 
@@ -126,8 +131,9 @@ This set AX to 0 if no key is pressed and put ASCII of the pressed key into
 AL and put the scancode in AH, if pressed.
 So, should always check if AX is 0.
 
-ARGS:
-  ax: KEY_BUFFER
+#### ARGS
+
+  **AX**: KEY_BUFFER
 
 ---
 
@@ -139,8 +145,9 @@ a limit, like, each iteration, frame count increases, but if it reachs to
 this flag, it resets to 0.
 This can be VERY usefull for animations.
 
-ARGS:
-  ax: i
+#### ARGS
+
+  **AX**: i
 
 ---
 
@@ -157,9 +164,11 @@ This have NOTHING to do with FPS.
 
 This will draw a point on {`X`, `Y`} with the global color.
 
-ARGS:
-  ax: X
-  bx: Y
+#### ARGS
+
+  **AX**: X
+
+  **BX**: Y
 
 ---
 
@@ -168,8 +177,9 @@ ARGS:
 This function will draw a rectangle based on `rect` and the global color.
 Just a rectangle, not filled, just the outline.
 
-ARGS:
-  ax: SCF_Rect (a pointer to a label which is the struct SCF_Rect)
+#### ARGS
+
+  **AX**: SCF_Rect (a pointer to a label which is the struct SCF_Rect)
 
 Example:
 
@@ -193,8 +203,9 @@ This function will draw a rectangle and behaives like the prv `draw_rect`.
 The only diffrence is that this is a filled rectangle, not only the outlines
 are in the color, but the whole body.
 
-ARGS:
-  ax: rect
+#### ARGS
+
+  **AX**: rect
 
 ---
 
@@ -211,9 +222,11 @@ EXACTLY be the same cuz this is just VERY VERY simple.
 The image should be loaded inside a label, this won't even read the image but
 the bytes from the label.
 
-ARGS:
-  ax: Rect
-  bx: Address of the label containg ONLY image datail (bytes)
+#### ARGS
+
+  **ax**: Rect
+
+  **bx**: Address of the label containg ONLY image datail (bytes)
 
 ---
 
@@ -244,9 +257,11 @@ bird_animation:
   times (SCF_Animation_size - ($ - FRAMES_LABEL)) db 0
  ```
 
-ARGS:
-  ax: SCF_Rect (NOTE, w and h should be same accross all)
-  bx: SCF_Animation struct
+#### ARGS
+
+  **AX**: SCF_Rect (NOTE, w and h should be same accross all)
+
+  **BX**: SCF_Animation struct
 
 ---
 
@@ -284,8 +299,12 @@ The default font do HAVE a table with 128 entries, but, not all of them do
 work. For the ones with no glymp, it is pointing to a fallback glymp called
 `_default_16x16_unknown`
 
-ARGS:
- ax: X position of the string
- bx: Y position of the string
- cx: String pointer (string should be null terminated)
- dx: SCF_Font with all filled for custum font and size, 0 for default font
+#### ARGS
+
+**AX**: X position of the string
+
+**BX**: Y position of the string
+
+**CX**: String pointer (string should be null terminated)
+
+**DX**: SCF_Font with all filled for custum font and size, 0 for default font
