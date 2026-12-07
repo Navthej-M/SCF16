@@ -38,10 +38,6 @@
 %define SCREEN_HEIGHT 200
 %define MAX_PIXELS  (SCREEN_WIDTH * SCREEN_HEIGHT)
 
-; special dedicated registors (NEVER USE 'em DIRECTLT)
-%define CANVAS_SEG es ; cuz it's always either poining to fb (rendering) or bb
-                      ; (mainloop)
-
 ; 16 bit colors
 %define SCF_COLOR_BLACK             0x00
 %define SCF_COLOR_BLUE              0x01

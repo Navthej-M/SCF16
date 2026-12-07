@@ -31,9 +31,9 @@ SCF_Init:
     mov         ax, 0x0013
     int         0x10
 
-    ; making CS (CANVAS_SEG) point to BACKBUFFER
+    ; making CS point to BACKBUFFER
     mov         ax, BACKBUFFER
-    mov         CANVAS_SEG, ax
+    mov         es, ax
 
     xor         di, di  ; pizel iterator should start from pixel 0 lol
     ret
@@ -175,7 +175,7 @@ SCF_Render:
 
     ; dest is to be es:di (di is alised as di btw)
     mov         ax, FRAMEBUFFER
-    mov         CANVAS_SEG, ax
+    mov         es, ax
     xor         di, di
 
     ; the number of bytes is to be in cx
@@ -190,7 +190,7 @@ SCF_Render:
 
     ; pointing back to the backbuffer
     mov         ax, BACKBUFFER
-    mov         CANVAS_SEG, ax
+    mov         es, ax
 
     ; setting frame count to 0 if greater than the limit, else increasing
     mov         ax, [_frame_count]
@@ -226,8 +226,8 @@ SCF_ClearScreen:
     mov         al, [_draw_color]
     mov         ah, al
 
-    ; destination is to be es:di (CANVAS_SEG:di)
-    ; but, es (CANVAS_SEG) should be pointing to the backbuffer cuz, nobody
+    ; destination is to be es:di
+    ; but, es should be pointing to the backbuffer cuz, nobody
     ; gonna call ts from outside mainloop
 
     ; count is to be in CX
@@ -329,7 +329,7 @@ SCF_DrawPoint:
     je          .done
 
     mov         al, [_draw_color]
-    mov         byte [CANVAS_SEG:di], al
+    mov         byte [es:di], al
 
     .done:
 
@@ -524,7 +524,7 @@ SCF_DrawRect:
 
             ; drawing the point
             mov         dl, [_draw_color]
-            mov         byte [CANVAS_SEG:di], dl
+            mov         byte [es:di], dl
 
             inc         bx ; next row
             loop        .left
@@ -544,7 +544,7 @@ SCF_DrawRect:
 
             ; drawing the point
             mov         dl, [_draw_color]
-            mov         byte [CANVAS_SEG:di], dl
+            mov         byte [es:di], dl
 
             inc         bx ; next row
             loop        .right
@@ -804,7 +804,7 @@ SCF_DrawImg:
                 .chnage_FF_to__draw_color_end:
                     mov         byte [_draw_img_change_FF_to_color], 1
 
-                mov         byte [CANVAS_SEG:di], al
+                mov         byte [es:di], al
 
                 .draw_end:
                 mov         ax, bp
