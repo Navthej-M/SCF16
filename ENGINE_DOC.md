@@ -1,6 +1,6 @@
 # SCF16 Engine Functions Documentation
 
-This is directly extracted from `SCF16_Macros.inc` and `SCF16.asm`.
+This is directly extracted from `SCF16/SCF16_Macros.inc` and `SCF16/SCF16.asm`.
 
 ---
 

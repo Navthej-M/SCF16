@@ -1,10 +1,10 @@
 # SCF16 (**S**uper**C**ali**F**ragilisticexpialidocious16)
 
-`SCF16` is SINGLE FILE (DOUBLE FILE, while counting `SCF16_Macros.inc`) bare
+`SCF16` is SINGLE FILE (DOUBLE FILE, while counting `SCF16/SCF16_Macros.inc`) bare
 metal 2D game engine which will work on 16 BIT Real Mode in x86 CPU.
 This also can render text, image, and have a built-in animation player, by far.
 
-All the functions are documented inside the `SCF16.asm` itself.
+All the functions are documented inside the `SCF16/SCF16.asm` itself.
 So, to know about applying the engine, refer the source code.
 
 > [!NOTE]
@@ -28,9 +28,9 @@ So, to know about applying the engine, refer the source code.
 
 ## Setup and Usage
 
-1. Grab the `SCF16.asm` and `SCF16_Macros.inc` from this repo to the project.
+1. Grab the `SCF16/SCF16.asm` and `SCF16/SCF16_Macros.inc` from this repo to the project.
 2. Now, to the main file, at the VERY START, add
-   `%include "path/of/SCF16_Macros.inc"` and `%include "path/of/SCF16.asm` at
+   `%include "path/of/SCF16/SCF16_Macros.inc"` and `%include "path/of/SCF16/SCF16.asm` at
    VERY END
 3. Go to the file to know about the usage of engine since all functions are
    documented before declaration. (or check `ENGINE_DOC.md` to see ONLY
@@ -41,7 +41,7 @@ A small example is given below:
 ``` asm
 
 ; including the macros at very start
-%include "third_party/SCF16/SCF16_Macros.inc"
+%include "third_party/SCF16/SCF16/SCF16_Macros.inc"
 
 ; main function before main loop
 main:
@@ -89,7 +89,7 @@ rect:
     iend
 
 ; including the actual engine at very end
-%include "third_party/SCF16/SCF16.asm"
+%include "third_party/SCF16/SCF16/SCF16.asm"
 ```
 
 This will draw a RED Rectangle at the center with a size of `32x32`, on
