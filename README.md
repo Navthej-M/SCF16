@@ -8,8 +8,8 @@ All the functions are documented inside the `SCF16/SCF16.asm` itself.
 So, to know about applying the engine, refer the source code.
 
 > [!NOTE]
-> By far, this only supports 8bit colors and a tiny `320x200` resolution.
-> By far, this only supports INTEL SYNTAX (`nasm`). So, the game should also
+> So far, this only supports 8bit colors and a tiny `320x200` resolution.
+> So far, this only supports INTEL SYNTAX (`nasm`). So, the game should also
   follow that.
 
 ---
