@@ -27,6 +27,8 @@
 ; This function is the very important funtion to call. This initilizes the
 ; core requirements for this engine to work
 SCF_Init:
+    pusha
+
     ; setting video mode to VGA Mode 13h
     mov         ax, 0x0013
     int         0x10
@@ -36,6 +38,19 @@ SCF_Init:
     mov         es, ax
 
     xor         di, di  ; pizel iterator should start from pixel 0 lol
+
+    ; seeding the PRNG
+    ;
+    xor         ax, ax
+    int         0x1A ; ah=0, returs tick count in CX:DX
+
+    test        dx, dx ; seed should NEVER be 0
+    jne         .seed_it
+    mov         dx, 0xACE1
+    .seed_it:
+    mov         word [_random_seed], dx
+
+    popa
     ret
 
 ; SCF_GetPixelIndex
@@ -1036,15 +1051,59 @@ SCF_DrawStr:
     .font_h:     dw 0
     .font_table: dw 0
 
+
+; This function will generate a random number from 1 to n (n < 65535)
+;
+; ARGS:
+;   ax: n
+;   ax: Reserved (will get updated to the number)
+SCF_Random:
+    push        dx
+    push        bx
+
+    mov         bx, ax ; saving the seed in BX since AX is busy
+    mov         ax, [_random_seed] ; ax=seed (put by init)
+
+    ; xorshift16 triplet (7, 9, 8) - full 65535 period
+    ; idk how this algorithm works, but what I know is that this math work and
+    ; is garuntied by some mathemation... and, ngl, math is reliable, so, lemme
+    ; trust ts
+    mov        dx, ax
+    shl        dx, 7
+    xor        ax, dx ; x ^= x << 7
+
+    mov        dx, ax
+    shr        dx, 9
+    xor        ax, dx ; x ^= x >> 9
+
+    mov        dx, ax
+    shl        dx, 8
+    xor        ax, dx ; x ^= x << 8
+
+    ; now the algorithm did it's work!
+
+    mov        [_random_seed], ax ; updating the flag
+
+    ; making it in n - 1 range
+    xor         dx, dx ; dx=0 for 16 bit division
+    div         bx ; dividing DX:AX by BX => AX quotient and DX reminder
+    mov         ax, dx ; ax = dx = reminder (random 0..(n-1))
+    inc         ax ; now ax is random 0..n
+
+    pop         bx
+    pop         dx
+    ret
+
 ; the global variable to store color, all render functions looks color from ts
 _draw_color: db SCF_COLOR_BLACK
+_random_seed: dw 1
 
 ; the frame count flags
 _frame_count_reset_limit: dw 60 ; 60 default is a GREAAATTT choice
 _frame_count: dw 0
 
 _draw_img_change_FF_to_color: db 0 ; if true, in draw_img, for 0xFF,
-                                   ; it'll draw _draw_color. i made ts to make 
+                                   ; it'll draw _draw_color. i made ts to make
                                    ; font color audjustable.
 
 ; FONT

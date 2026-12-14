@@ -307,4 +307,18 @@ work. For the ones with no glymp, it is pointing to a fallback glymp called
 
 **CX**: String pointer (string should be null terminated)
 
-**DX**: SCF_Font with all filled for custum font and size, 0 for default font
+**DX**: `SCF_Font` with all filled for custom font and size, 0 for default font
+
+---
+
+### SCF_Random
+
+This function will generate a random number from 1 to n (n < 65535)
+
+#### ARGS:
+
+**AX**: n
+
+#### Return:
+
+**AX**: The generated random number in range 0..n
