@@ -25,7 +25,7 @@
 
 %define SFC16_MajorVersion 1
 %define SFC16_MinorVersion 3
-%define SFC16_PatchVersion 1
+%define SFC16_PatchVersion 0
 
 ;
 ; macros
