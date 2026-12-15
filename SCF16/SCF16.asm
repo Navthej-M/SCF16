@@ -34,7 +34,7 @@ SCF_Init:
     int         0x10
 
     ; making CS point to BACKBUFFER
-    mov         ax, BACKBUFFER
+    mov         ax, __BACKBUFFER__
     mov         es, ax
 
     xor         di, di  ; pizel iterator should start from pixel 0 lol
@@ -78,11 +78,11 @@ SCF_GetPixelIndex:
     ; OUT_OF_SCREEN cases
     cmp         ax, 0 ; x < 0
     jl          .x_less_than_zero
-    cmp         ax, SCREEN_WIDTH ; x >= SCREEN_WIDTH
+    cmp         ax, SCF_SCREEN_WIDTH ; x >= SCREEN_WIDTH
     jge         .x_greater_or_equals_display_x
     cmp         bx, 0 ; y < 0
     jl          .y_lesser_than_0
-    cmp         bx, SCREEN_HEIGHT ; y >= SCREEN_HEIGHT
+    cmp         bx, SCF_SCREEN_HEIGHT ; y >= SCREEN_HEIGHT
     jge         .y_greater_or_equals_display_y
 
     ; to avoid mul if y is 0
@@ -91,8 +91,8 @@ SCF_GetPixelIndex:
 
     ; using that formula to geet 1D index from a 2D vector
     push        ax
-    imul        di, bx, SCREEN_WIDTH   ; di = Y * SCREEN_WIDTH
-    add         di, ax                 ; di = (Y * SCREEN_WIDTH) + X
+    imul        di, bx, SCF_SCREEN_WIDTH   ; di = Y * SCF_SCREEN_WIDTH
+    add         di, ax                 ; di = (Y * SCF_SCREEN_WIDTH) + X
     pop         ax
     ret
 
@@ -184,17 +184,17 @@ SCF_Render:
     push        ds
 
     ; source is to be ds:si.
-    mov         ax, BACKBUFFER
+    mov         ax, __BACKBUFFER__
     mov         ds, ax
     xor         si, si
 
     ; dest is to be es:di (di is alised as di btw)
-    mov         ax, FRAMEBUFFER
+    mov         ax, __FRAMEBUFFER__
     mov         es, ax
     xor         di, di
 
     ; the number of bytes is to be in cx
-    mov         cx, MAX_PIXELS/2  ; movsw is using, so, it needa get divided
+    mov         cx, SCF_MAX_PIXELS/2  ; movsw is using, so, it needa get divided
                                   ; by 2 cuz, it's Word, aint Byte and pizels
                                   ; are in Bytes here
 
@@ -204,7 +204,7 @@ SCF_Render:
     pop         ds ; since rep movsw is now success, giving ds back it's value
 
     ; pointing back to the backbuffer
-    mov         ax, BACKBUFFER
+    mov         ax, __BACKBUFFER__
     mov         es, ax
 
     ; setting frame count to 0 if greater than the limit, else increasing
@@ -246,7 +246,7 @@ SCF_ClearScreen:
     ; gonna call ts from outside mainloop
 
     ; count is to be in CX
-    mov         cx, MAX_PIXELS/2
+    mov         cx, SCF_MAX_PIXELS/2
 
     cld
     rep stosw
@@ -389,9 +389,9 @@ SCF_DrawRect:
     jle         .done
 
     ; exitting if w or height is >= screen limit
-    cmp         cx, SCREEN_WIDTH
+    cmp         cx, SCF_SCREEN_WIDTH
     ja          .done
-    cmp         dx, SCREEN_HEIGHT
+    cmp         dx, SCF_SCREEN_HEIGHT
     ja          .done
 
     ; assigning local variables
@@ -404,7 +404,7 @@ SCF_DrawRect:
     ; then audjust settings, then draw normally
 
     ; checking if x is completely off screen
-    cmp         ax, SCREEN_WIDTH
+    cmp         ax, SCF_SCREEN_WIDTH
     jge         .done
 
     add         ax, cx
@@ -439,15 +439,15 @@ SCF_DrawRect:
     ; wrapping to the other side
     mov         ax, [.x]
     add         ax, [.w] ; x+=w
-    cmp         ax, SCREEN_WIDTH
+    cmp         ax, SCF_SCREEN_WIDTH
     jae         .no_x_wrap
     jmp         .no_x_wrap_end
 
-    ; I'ma make w = SCREEN_WIDTH - x, and dont wanna hide right side since
+    ; I'ma make w = SCF_SCREEN_WIDTH - x, and dont wanna hide right side since
     ; 'SCF_GetPixelIndex' will ofc send it's off screen and will get hiden
     ; automaticlally
     .no_x_wrap:
-        mov         cx, SCREEN_WIDTH ; w = SCREEN_WIDTH
+        mov         cx, SCF_SCREEN_WIDTH ; w = SCREEN_WIDTH
         sub         cx, [.x]         ; w -= x
         mov         word [.w], cx
 
@@ -603,17 +603,17 @@ SCF_DrawFilledRect:
     jle         .done
 
     ; exitting if w or height is >= screen limit
-    cmp         cx, SCREEN_WIDTH
+    cmp         cx, SCF_SCREEN_WIDTH
     ja          .done
-    cmp         dx, SCREEN_HEIGHT
+    cmp         dx, SCF_SCREEN_HEIGHT
     ja          .done
 
     ; before all, wanna make sure all are fine
 
     ; skipping if rect is outta screen
-    cmp         ax, SCREEN_WIDTH
+    cmp         ax, SCF_SCREEN_WIDTH
     jge         .done
-    cmp         bx, SCREEN_HEIGHT
+    cmp         bx, SCF_SCREEN_HEIGHT
     jge         .done
 
     ; making rect not to hide when x<0 and making it only if x+w<0
@@ -642,13 +642,13 @@ SCF_DrawFilledRect:
     mov         bp, ax
     add         bp, cx ; bp=x+w
 
-    cmp         bp, SCREEN_WIDTH
+    cmp         bp, SCF_SCREEN_WIDTH
     jae         .no_wrap_x
     jmp         .no_wrap_x_end
 
     .no_wrap_x:
         mov         bp, ax
-        mov         cx, SCREEN_WIDTH
+        mov         cx, SCF_SCREEN_WIDTH
         sub         cx, bp ; w=SCREEN_WIDTH-x
 
     .no_wrap_x_end:
@@ -735,15 +735,15 @@ SCF_DrawImg:
     jle         .done
 
     ; exiting if w or height is > screen limit
-    cmp         cx, SCREEN_WIDTH
+    cmp         cx, SCF_SCREEN_WIDTH
     ja          .done
-    cmp         dx, SCREEN_HEIGHT
+    cmp         dx, SCF_SCREEN_HEIGHT
     ja          .done
 
     ; skipping if rect is outta screen
-    cmp         ax, SCREEN_WIDTH
+    cmp         ax, SCF_SCREEN_WIDTH
     jge         .done
-    cmp         bx, SCREEN_HEIGHT
+    cmp         bx, SCF_SCREEN_HEIGHT
     jge         .done
 
     ; Checking left edge clipping (x < 0)
@@ -769,10 +769,10 @@ SCF_DrawImg:
     ; Right edge clipping (x+w > SCREEN_WIDTH)
     mov         bp, ax
     add         bp, cx
-    cmp         bp, SCREEN_WIDTH
+    cmp         bp, SCF_SCREEN_WIDTH
     jle         .no_wrap_x_end
 
-    mov         cx, SCREEN_WIDTH
+    mov         cx, SCF_SCREEN_WIDTH
     sub         cx, ax   ; w = SCREEN_WIDTH - x
     mov         word [.w], cx
 

@@ -25,18 +25,18 @@
 
 %define SFC16_MajorVersion 1
 %define SFC16_MinorVersion 2
-%define SFC16_PatchVersion 0
+%define SFC16_PatchVersion 1
 
 ;
 ; macros
 ;
 
-%define FRAMEBUFFER 0xA000
-%define BACKBUFFER  0x2000
+%define __FRAMEBUFFER__ 0xA000
+%define __BACKBUFFER__  0x2000
 
-%define SCREEN_WIDTH 320
-%define SCREEN_HEIGHT 200
-%define MAX_PIXELS  (SCREEN_WIDTH * SCREEN_HEIGHT)
+%define SCF_SCREEN_WIDTH 320
+%define SCF_SCREEN_HEIGHT 200
+%define SCF_MAX_PIXELS  (SCF_SCREEN_WIDTH * SCF_SCREEN_HEIGHT)
 
 ; 8 bit colors from 0x00 to 0xFF
 

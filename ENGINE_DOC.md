@@ -4,6 +4,13 @@ This is directly extracted from `SCF16/SCF16_Macros.inc` and `SCF16/SCF16.asm`.
 
 ---
 
+## Macros
+
+`SCF_SCREEN_WIDTH` and `SCF_SCREEN_HEIGHT` stores the screen width and height (`320x200`)
+
+`SCF_MAX_PIXELS` contains `(SCREEN_WIDTH * SCREEN_HEIGHT)`
+
+
 ## Structs
 
 ### `SCF_Rect`
