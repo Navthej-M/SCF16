@@ -1,0 +1,3 @@
+[submodule "examples/Flappy16"]
+	path = examples/Flappy16
+	url = https://github.com/Navthej-M/Flappy16.git
