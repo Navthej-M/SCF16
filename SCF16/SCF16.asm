@@ -152,20 +152,20 @@ SCF_WaitVsync:
 ; DONT TOUCH IT
 ;
 ; ARGS:
-;    ax: FPmS (micro sec)
+;    ax: High 16 bits of delay (microsecond)
+;    bx: Low 16 bits of delay (microsecond)
 SCF_Sleep:
     pusha
 
-    mov         dx, ax
-    xor         cx, cx ; high 16 bits of FPS = 000000
-    mov         ah, 0x86 ; for sleep int
+    ; ax:bx = cx:bx for int 0x15,ah=0x06
+    mov         cx, ax ; high 16 bit
+    mov         dx, bx ; low 16 bit
+    mov         ah, 0x86
     int         0x15
-    jnc         .done ; CF=0, success
-    call        SCF_WaitVsync ; CF=1, BIOS dose NOT support it, so for a delay,
-                              ; going to SCF_WaitVsync
+    jnc         .done ; cf=0???, success
+    call        SCF_WaitVsync
 
-    .done:
-
+.done:
     popa
     ret
 
@@ -879,7 +879,7 @@ SCF_DrawImg:
 ;  ```
 ;
 ; ARGS:
-;   ax: SCF_Rect (NOTE, w and h should be same accross all)
+;   ax: SCF_Rect (NOTE, w and h should be same across all)
 ;   bx: SCF_Animation struct
 SCF_DrawAnimatedImg:
     pusha
@@ -902,11 +902,9 @@ SCF_DrawAnimatedImg:
     call        SCF_DrawImg ; since AX=Rect, BX=Label(SI)
 
     ; advancing frame according to the frame count
-    mov         bp, ax
-    call        SCF_GetFrameCount
-    cmp         ax, dx
-    mov         ax, bp
+    cmp         word [di + SCF_Animation._currunt_frame], dx
     jne         .done
+    mov         word [di + SCF_Animation._currunt_frame], 0 ; resetting frame
 
     ; going back to index 0 if currunt frame is last frame
     mov         ax, [di + SCF_Animation._last_frame_index]
@@ -919,6 +917,8 @@ SCF_DrawAnimatedImg:
         mov         word [di + SCF_Animation._last_frame_index], ax
 
     .done:
+
+    inc         word [di + SCF_Animation._currunt_frame]
 
     ; dx gonns store frames
     popa
@@ -1052,6 +1052,8 @@ SCF_DrawStr:
     .font_table: dw 0
 
 
+; SCF_Random
+;
 ; This function will generate a random number from 1 to n (n < 65535)
 ;
 ; ARGS:
@@ -1092,6 +1094,28 @@ SCF_Random:
 
     pop         bx
     pop         dx
+    ret
+
+; SCF_DelayForFPS
+;
+; This function is an abstraction over `SCF_Sleep`. This will delay the 
+; mainloop according to the `FPS`.
+;
+; Args:
+;  ax: FPS (>=16)
+SCF_DelayForFPS:
+    pusha
+
+    mov         cx, ax
+    mov         dx, 0x000F ; upper 16 bits of 1000000 (0x000F4240)
+    mov         ax, 0x4240 ; lower 16 bits of 1000000
+    div         cx  ; ax = (DX:AX)/FPS --- 1000000 / FPS; dx = remainder
+
+    mov         bx, ax ; low 16 bits of delay
+    xor         ax, ax  ; high 16 bits delay; AX (0 for FPS >= 16)
+    call        SCF_Sleep
+
+    popa
     ret
 
 ; the global variable to store color, all render functions looks color from ts

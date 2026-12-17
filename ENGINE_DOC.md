@@ -34,7 +34,6 @@ This is directly extracted from `SCF16/SCF16_Macros.inc` and `SCF16/SCF16.asm`.
 | `.playing` | `word` | 2B | Playback state (`true` = play, `false` = pause). |
 
 > ** NOTE: **
-> * **Frame Count Limit:** `_frame_count` must be `>=` `change_frame`. Use `set_frame_count_reset_limit` to edit `_frame_count`.
 > * **Struct Padding:** Struct instantiation must end with to initialize the private members:
 >   ```nasm
 >   times (SCF_Animation_size - (\$ - FRAMES_LABEL)) db 0
@@ -253,20 +252,20 @@ Example on Animation struc:
 
  ``` asm
 bird_animation:
-  istruc SCF_Animation
-      at SCF_Animation.change_frame, dw 1
-      at SCF_Animation.total_frames, dw FRAME_COUNT
-      at SCF_Animation.frames_org,   dw FRAMES_LABEL
-      at SCF_Animation.playing,      db 1
-  iend
+      istruc SCF_Animation
+          at SCF_Animation.change_frame, dw 1
+          at SCF_Animation.total_frames, dw FRAME_COUNT
+          at SCF_Animation.frames_org,   dw FRAMES_LABEL
+          at SCF_Animation.playing,      db 1
+      iend
 
-  ; filling private with 0
-  times (SCF_Animation_size - ($ - FRAMES_LABEL)) db 0
+      ; filling private with 0
+      times (SCF_Animation_size - ($ - FRAMES_LABEL)) db 0
  ```
 
-#### ARGS
+#### ARGS:
 
-  **AX**: SCF_Rect (NOTE, w and h should be same accross all)
+  **AX**: SCF_Rect (NOTE, w and h should be same across all)
 
   **BX**: SCF_Animation struct
 
@@ -329,3 +328,14 @@ This function will generate a random number from 1 to n (n < 65535)
 #### Return:
 
 **AX**: The generated random number in range 0..n
+
+---
+
+### SCF_DelayForFPS
+
+This function is an abstraction over `SCF_Sleep`. This will delay the 
+mainloop according to the `FPS`.
+
+#### ARGS
+
+**AX**: FPS (>=16)

@@ -23,8 +23,8 @@
 %ifndef SCF16_MACROS_INC
 %define SCF16_MACROS_INC
 
-%define SFC16_MajorVersion 1
-%define SFC16_MinorVersion 3
+%define SFC16_MajorVersion 2
+%define SFC16_MinorVersion 0
 %define SFC16_PatchVersion 0
 
 ;
@@ -342,14 +342,13 @@ endstruc
 ; the struct for the animation player
 struc SCF_Animation
     .change_frame: resw 1 ; change to next sprite every `.change_frame` frames.
-                          ; NOTE The _frame_count should be >= this one. Use
-                          ; `set_frame_count_reset_limit`
     .total_frames: resw 1 ; total frames in the animation
     .frames_org: resw 1   ; the starting address of head of frames
     .playing: resb 1      ; true means animation should play, and vice versa
 
     ; private (SHOULD SET ALL to 0)
 
+    ._currunt_frame: resw 1 ; track the frame at every animation played
     ._last_frame_index: resw 1 ; the last frame index to not to always play
                                ; first frame
 endstruc
