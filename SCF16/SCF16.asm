@@ -146,10 +146,7 @@ SCF_WaitVsync:
 
 ; SCF_Sleep
 ;
-; This function will make the CPU sleep for ax in MICRO SECONDS (FPmS). Used to
-; control FPS
-; Listen, I know this is NOT the best way to audjust FPS. But, IF A CODE WORKS,
-; DONT TOUCH IT
+; This function will make the CPU sleep for ax in MICRO SECONDS.
 ;
 ; ARGS:
 ;    ax: High 16 bits of delay (microsecond)

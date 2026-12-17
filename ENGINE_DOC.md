@@ -88,14 +88,13 @@ usage of this will make rendering smoother since all starts at a fresh start.
 
 ### SCF_Sleep
 
-This function will make the CPU sleep for ax in MICRO SECONDS (FPmS). Used to
-control FPS
-Listen, I know this is NOT the best way to audjust FPS. But, IF A CODE WORKS,
-DONT TOUCH IT
+This function will make the CPU sleep for ax in MICRO SECONDS.
 
-#### ARGS
+### ARGS
 
-   **AX**: FPmS (micro sec)
+   **AX**: High 16 bits of delay (microsecond)
+
+   **BX**: Low 16 bits of delay (microsecond)
 
 ---
 
