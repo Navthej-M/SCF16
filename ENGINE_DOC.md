@@ -332,9 +332,25 @@ This function will generate a random number from 1 to n (n < 65535)
 
 ### SCF_DelayForFPS
 
-This function is an abstraction over `SCF_Sleep`. This will delay the 
+This function is an abstraction over `SCF_Sleep`. This will delay the
 mainloop according to the `FPS`.
 
 #### ARGS
 
 **AX**: FPS (>=16)
+
+---
+
+### SCF_CheckRectCollision
+
+Will return true if two rects from the input are colliding each other
+
+#### Args:
+
+ **AX**: Rect A
+
+ **BX**: Rect B
+
+#### Return:
+
+ **AX**: 1 if true and 0 if not

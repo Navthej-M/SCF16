@@ -1116,6 +1116,60 @@ SCF_DelayForFPS:
     popa
     ret
 
+; SCF_CheckRectCollision
+;
+; Will return true if two rects from the input are colliding each other
+;
+; Args:
+;  ax: Rect A
+;  bx: Rect B
+;
+; Return:
+;  ax: 1 if true and 0 if not
+SCF_CheckRectCollision:
+    push        si
+    push        di
+
+    mov         si, ax ; si = r1
+    mov         di, bx ; di = r2
+
+    ; r1.right > r2.left
+    mov         ax, [si + SCF_Rect.x]
+    add         ax, [si + SCF_Rect.w]
+    cmp         ax, [di + SCF_Rect.x]
+    jle          .no_collision
+
+    ; r1.left < r2.right
+    mov         ax, [di + SCF_Rect.x]
+    add         ax, [di + SCF_Rect.w]
+    cmp         [si + SCF_Rect.x], ax
+    jge          .no_collision
+
+    ; r1.bottom > r2.top
+    mov         ax, [si + SCF_Rect.y]
+    add         ax, [si + SCF_Rect.h]
+    cmp         ax, [di + SCF_Rect.y]
+    jle          .no_collision
+
+    ; r1.top < r2.bottom
+    mov         ax, [di + SCF_Rect.y]
+    add         ax, [di + SCF_Rect.h]
+    cmp         [si + SCF_Rect.y], ax
+    jge          .no_collision
+
+    ; true
+    mov         ax, 1
+    jmp         .done
+
+    ; false
+    .no_collision:
+        xor         ax, ax
+
+    .done:
+    pop         di
+    pop         si
+    ret
+
 ; the global variable to store color, all render functions looks color from ts
 _draw_color: db SCF_COLOR_BLACK
 _random_seed: dw 1
