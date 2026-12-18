@@ -243,6 +243,7 @@ SCF_ClearScreen:
     ; gonna call ts from outside mainloop
 
     ; count is to be in CX
+    xor         di, di ; di 0 to start at the very begening
     mov         cx, SCF_MAX_PIXELS/2
 
     cld
