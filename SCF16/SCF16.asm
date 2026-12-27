@@ -373,6 +373,10 @@ SCF_DrawPoint:
 SCF_DrawRect:
     pusha
 
+    ; resetting flags
+    mov         byte [.draw_left], 1
+    mov         byte [.draw_top], 1
+
     ; collecting x,y,w,h
     mov         si, ax
     mov         ax, [si + SCF_Rect.x]
@@ -482,9 +486,9 @@ SCF_DrawRect:
     .no_y_top_tweak_end:
 
     ; again making sure w or h is fine
-    cmp         byte [.w], 0
+    cmp         word [.w], 0
     jle         .done
-    cmp         byte [.h], 0
+    cmp         word [.h], 0
     jle         .done
 
     ; putting all local variables into their appropriate registers
@@ -600,12 +604,6 @@ SCF_DrawFilledRect:
     cmp         dx, 0
     jle         .done
 
-    ; exitting if w or height is >= screen limit
-    cmp         cx, SCF_SCREEN_WIDTH
-    ja          .done
-    cmp         dx, SCF_SCREEN_HEIGHT
-    ja          .done
-
     ; before all, wanna make sure all are fine
 
     ; skipping if rect is outta screen
@@ -651,6 +649,24 @@ SCF_DrawFilledRect:
 
     .no_wrap_x_end:
 
+    ; Y wrap
+    cmp         bx, 0
+    jge         .y_top_ok
+    add         dx, bx
+    xor         bx, bx
+    test        dx, dx
+    jle         .done
+    .y_top_ok:
+        mov         bp, bx
+        add         bp, dx
+        cmp         bp, SCF_SCREEN_HEIGHT
+        jle         .y_bot_ok
+        mov         dx, SCF_SCREEN_HEIGHT
+        sub         dx, bx
+        test        dx, dx
+        jle         .done
+    .y_bot_ok:
+
     ; double checking if w and h are fine
     cmp         cx, 0
     jle         .done
@@ -667,13 +683,13 @@ SCF_DrawFilledRect:
         call        SCF_GetPixelIndex  ; for rep stosb, DI DONE!
 
         cmp         di, ERROR_IN_PIXEL_INDEX
-        je          .out_of_screen_case
-        jmp         .out_of_screen_case_end
+        jne          .out_of_screen_case_end
 
         .out_of_screen_case:
             pop         cx
             inc         bx ; next row
-            loop        .loop
+            dec         cx
+            jmp        .loop
 
         .out_of_screen_case_end:
 
