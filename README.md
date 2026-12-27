@@ -6,7 +6,6 @@ This also can render text, image, and have a built-in animation player, by far.
 
 All the functions are documented inside the `SCF16/SCF16.asm` itself.
 So, to know about applying the engine, refer the source code.
-
 > [!NOTE]
 > So far, this only supports 8bit colors and a tiny `320x200` resolution.
 > So far, this only supports INTEL SYNTAX (`nasm`). So, the game should also
@@ -45,27 +44,24 @@ A small example is given below:
 
 ; main function before main loop
 main:
-    ; initializing the engine (VERY IMPORTANT
+    ; initializing the engine (VERY IMPORTANT)
     call        SCF_Init
 
 ; main loop
 .mainloop:
+    .INPUTS:
+    ; managing all inputs...
+
+    .UPDATE:
+    ; updating states...
+
+    .DRAW:
+    ; drawing objects...
+
     ; clearing background with white color
     mov         al, SCF_COLOR_WHITE
     call        SCF_SetColor
     call        SCF_ClearScreen
-
-    .inputs:
-
-    ; managing all inputs...
-
-    .update:
-
-    ; updating states...
-
-    .draw:
-
-    ; drawing objects...
 
     ; setting color to red
     mov         al, SCF_COLOR_RED
@@ -75,6 +71,7 @@ main:
     mov         ax, rect
     call        SCF_DrawFilledRect
 
+    .RENDER:
     ; rendering and looping
     call        SCF_Render
     jmp         .mainloop
